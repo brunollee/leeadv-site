@@ -321,6 +321,37 @@ class TesteGeracao(unittest.TestCase):
         html = na.gerar_html(marcadores)
         self.assertNotIn("noindex", html)
         self.assertNotIn("MODELO DE P", html)
+
+    def test_html_gerado_conserva_os_delimitadores_do_leia_tambem(self):
+        """Eles nao sao comentario de documentacao: sao a marca por onde
+        atualizar_leia_tambem acha o bloco na proxima publicacao."""
+        marcadores, escolhidos = self.montar()
+        if not escolhidos:
+            self.skipTest("o indice do repositorio nao tem outro artigo")
+        html = na.gerar_html(marcadores)
+        self.assertEqual(html.count(na.LIMITE_INICIO), 1)
+        self.assertEqual(html.count(na.LIMITE_FIM), 1)
+        self.assertLess(html.index(na.LIMITE_INICIO), html.index(na.LIMITE_FIM))
+
+    def test_a_pagina_gerada_aceita_ser_atualizada_depois(self):
+        """O teste que o defeito de 29/11/2026 teria pegado: gerar e, em
+        seguida, refazer o bloco, como faz a publicacao do artigo seguinte."""
+        marcadores, escolhidos = self.montar()
+        if not escolhidos:
+            self.skipTest("o indice do repositorio nao tem outro artigo")
+        html = na.gerar_html(marcadores)
+        outro = dict(escolhidos[0])
+        outro["href"] = "/artigos/artigo-publicado-depois.html"
+        outro["titulo"] = "Artigo publicado depois"
+        novo = na.atualizar_leia_tambem(html, [outro])
+        self.assertIn("/artigos/artigo-publicado-depois.html", novo)
+        self.assertEqual(novo.count('<ul class="lista-artigos">'), 1)
+        self.assertEqual(novo.count(na.LIMITE_INICIO), 1)
+
+    def test_sem_leia_tambem_nenhum_delimitador_sobra(self):
+        marcadores, _ = self.montar()
+        marcadores["{{ITENS_LEIA_TAMBEM}}"] = ""
+        html = na.gerar_html(marcadores)
         self.assertNotIn("#LEIA-TAMBEM", html)
 
     def test_sem_leia_tambem_a_secao_inteira_sai(self):
