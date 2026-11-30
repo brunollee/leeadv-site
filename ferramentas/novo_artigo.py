@@ -401,14 +401,23 @@ def gerar_html(marcadores, modelo=MODELO):
         i = html.index(inicio)
         html = html[:i] + html[html.index("-->", i) + 4:]
 
-    # a secao Leia tambem: ou se preenche, ou se apaga inteira
+    # A secao Leia tambem: ou se preenche, ou se apaga inteira.
+    #
+    # Havendo itens, os DELIMITADORES FICAM na pagina publicada. E por eles
+    # que atualizar_leia_tambem acha o bloco nas publicacoes seguintes, e a
+    # busca casa o comentario inteiro, de proposito. Ate 29/11/2026 eles eram
+    # apagados aqui, e a pagina gerada nascia sem a marca de que a propria
+    # ferramenta depende depois: o artigo publicado nessa data foi o primeiro
+    # a bater nisso, e os delimitadores tiveram de ser reinseridos por fora.
     if not marcadores["{{ITENS_LEIA_TAMBEM}}"]:
+        # Sem itens nao ha secao, e os delimitadores saem junto com ela.
+        # LIMITE CONHECIDO: essa pagina nao podera ser atualizada depois por
+        # atualizar_leia_tambem, porque nao tera onde encaixar o bloco. So
+        # acontece no primeiro artigo de um site vazio, e refazer a secao
+        # inteira seria outro programa.
         i = html.index(LIMITE_INICIO)
         j = html.index(LIMITE_FIM) + len(LIMITE_FIM) + 1
         html = html[:i] + html[j:]
-    else:
-        html = html.replace(LIMITE_INICIO + "\n", "").replace(
-            "\n" + LIMITE_FIM, "")
 
     for marca, valor in marcadores.items():
         html = html.replace(marca, valor)
