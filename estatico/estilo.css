@@ -2024,3 +2024,9 @@ time,
         transform: none !important;
     }
 }
+
+/* O link "Leia:" no pé do cartão de área, desde 06/12/2026. Usa o desenho
+ * do .voltar (sublinhado em --bd2), sem a margem de 36px e sem o bloco, para
+ * correr junto com o texto. */
+.area .area-leia { margin-top: 16px; font-size: .9rem; }
+.area-leia .voltar { display: inline; margin-top: 0; }
